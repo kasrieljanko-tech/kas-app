@@ -44,7 +44,7 @@ const money=n=>"$"+Math.round(n).toLocaleString();
 const strip=o=>{const {id,...r}=JSON.parse(JSON.stringify(o));return r};
 const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-function imgSrc(id){id=String(id||"");if(!id)return "";if(/^data:image\//.test(id))return id;return /^https?:\/\//.test(id)?id:id.startsWith("d/")?"https://drive.google.com/thumbnail?id="+id.slice(2)+"&sz=w1600":"img/"+id+".jpg"}
+function imgSrc(id){id=String(id||"");if(!id)return "";if(/^data:image\//.test(id))return id;return /^https?:\/\//.test(id)?id:id.startsWith("d/")?"https://drive.google.com/thumbnail?id="+id.slice(2)+"&sz=w1000":"img/"+id+".jpg"}
 function hashHue(s){let h=0;for(const c of String(s||""))h=(h*31+c.charCodeAt(0))%360;return h}
 function initials(n){return String(n||"?").replace(/^(the|bar)\s+/i,"").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()}
 function grad(n){const h=hashHue(n);return `background:linear-gradient(150deg,hsl(${h} 26% 30%),hsl(${(h+40)%360} 30% 14%))`}
@@ -201,7 +201,7 @@ const ic=(n,cls)=>PH[n]?`<svg class="ic phi i-${n} ${cls||""}" viewBox="0 0 256 
 
 /* photo block: real photo, else a calm gradient with initials */
 function ph(src,name,cls,extra,style){
-  return `<span class="ph ${cls||""}" style="${src?"":grad(name)};${style||""}">${src?`<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="ini">${esc(initials(name))}</span>`}${extra||""}</span>`}
+  return `<span class="ph ${cls||""}" style="${src?"":grad(name)};${style||""}">${src?`<img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="ini">${esc(initials(name))}</span>`}${extra||""}</span>`}
 function av(p,size){const s=p.photoId?imgSrc(p.photoId):"";const st=`width:${size}px;height:${size}px;font-size:${Math.round(size*.38)}px;${grad(p.name)};position:relative`;
   return `<span class="av" style="${st}">${esc(initials(p.name))}${s?`<img src="${esc(s)}" alt="" style="position:absolute;inset:0" onerror="this.remove()">`:""}</span>`}
 
@@ -345,7 +345,7 @@ SCREENS.home=function(){
   const fy=[["cars","Cars"],["events","Events"],["movies","Movies"],["nightlife","Nightlife"],["ideas","Date ideas"],["food","Food"]].map(([k,l])=>{const c=DCATS.find(x=>x[0]===k);let list=pl.filter(c[3]).sort(byPhoto);if(k==="events")list=eventsSorted();
     const img=k==="movies"?((S.movies&&S.movies.movies||[]).map(m=>m.cover_image_url).find(Boolean)||""):(list.map(photoOf).find(Boolean)||"");
     const n=k==="movies"?((S.movies&&S.movies.movies)||[]).length:list.length;
-    return `<button class="catcard press" data-a="dcat" data-x="${k}">${img?`<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="fill" style="${grad(l)}"></span>`}<span class="shade"></span><span class="ci">${ic(c[2],"sm")}</span><span class="lbl"><b>${l}</b><span>${n?n+(k==="events"?" coming up":k==="movies"?" showing":" picks"):"Explore"}</span></span></button>`});
+    return `<button class="catcard press" data-a="dcat" data-x="${k}">${img?`<img src="${esc(img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:`<span class="fill" style="${grad(l)}"></span>`}<span class="shade"></span><span class="ci">${ic(c[2],"sm")}</span><span class="lbl"><b>${l}</b><span>${n?n+(k==="events"?" coming up":k==="movies"?" showing":" picks"):"Explore"}</span></span></button>`});
   return (soon?top.replace(/<h1 class="home-h"[\s\S]*?<\/h1>/,""):top.replace('<h1 class="home-h"',stories+'<h1 class="home-h"'))+feat+moves()+quick+sechead("Your Plans",`<button data-a="tab" data-x="plans">See all</button>`)+plans
     +sechead("For You This Week",`<button data-a="tab" data-x="discover">Discover</button>`)+`<div class="rail" data-rail="hfy">${fy.join("")}</div>`;
 };
@@ -571,7 +571,7 @@ PUSH.person=function(v){
   const places=[...new Map(past.map(d=>[d.spotId||d.spotName,d])).values()].filter(d=>d.spotId||d.spotName);
   const placesC=places.length?`<div class="card"><h3>Places together</h3><div class="tags">${places.map(d=>{const s=spotOf(d);return s?`<button class="tag" data-a="spot" data-x="${esc(s.id)}">${esc(s.name)}</button>`:`<span class="tag">${esc(d.spotName)}</span>`}).join("")}</div></div>`:"";
   const mem=`<div class="card"><h3 style="display:flex;justify-content:space-between">Memories<label class="textbtn" style="font-size:13px" for="pv-photo-${esc(p.id)}">Add photo</label></h3><input type="file" id="pv-photo-${esc(p.id)}" accept="image/*" hidden data-wire="pvphoto" data-x="${esc(p.id)}">
-    ${photos.length?`<div class="memgrid">${photos.map(id=>`<button class="ph${id===p.photoId?" on":""}" data-a="pphoto" data-x="${esc(p.id)}|${esc(id)}"><img src="${esc(imgSrc(id))}" alt="" loading="lazy" onerror="this.remove()"></button>`).join("")}</div>`:`<p class="note ph-text">Add her photos to make this feel like her.</p>`}</div>`;
+    ${photos.length?`<div class="memgrid">${photos.map(id=>`<button class="ph${id===p.photoId?" on":""}" data-a="pphoto" data-x="${esc(p.id)}|${esc(id)}"><img src="${esc(imgSrc(id))}" alt="" loading="lazy" decoding="async" onerror="this.remove()"></button>`).join("")}</div>`:`<p class="note ph-text">Add her photos to make this feel like her.</p>`}</div>`;
   const g=giftFor(p);
   const gift=`<a class="card press" style="display:flex;align-items:center;gap:14px" href="${esc(g.url)}" target="_blank" rel="noopener"><span class="gic" style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc2)">${ic("gift","sm")}</span><span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:15px">Gift idea · ${esc(g.label)}</b><span style="font-size:13px;color:var(--mut)">${esc(g.why)} · ${esc(g.site)}</span></span>${ic("chev","sm")}</a>`;
   return navbar("",`<button class="iconbtn" data-a="pmore" data-x="${esc(p.id)}" aria-label="More">${ic("more","sm")}</button>`)+`<div class="pp">`+hero+acts
@@ -1043,7 +1043,7 @@ function linksFor(s){const out=[`<a class="pillbtn" href="${esc(mapUrl(s))}" tar
 function gallery(x){const ids=(x.photos||[]).length?x.photos:(x.photoId?[x.photoId]:[]);const srcs=ids.map(imgSrc);if(!srcs.length&&x.photoUrl)srcs.push(x.photoUrl);
   if(!srcs.length)return `<div class="dimg ph" style="${grad(x.name)}"><span class="ini">${esc(initials(x.name))}</span></div>`;
   if(srcs.length===1)return `<div class="dimg ph"><img src="${esc(srcs[0])}" alt="" referrerpolicy="no-referrer" onerror="this.remove()"></div>`;
-  return `<div class="dimg gal">${srcs.map(s=>`<span class="ph"><img src="${esc(s)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>`).join("")}</div>`}
+  return `<div class="dimg gal">${srcs.map(s=>`<span class="ph"><img src="${esc(s)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>`).join("")}</div>`}
 function spotDetail(id){const s=S.spots.find(x=>x.id===id);if(!s)return;const w=beenWith(s);
   const meta=[s.area,s.borough!==s.area?s.borough:"",typeLabel(s.type),s.price].filter(Boolean).join(" · ");
   sheet({title:false,body:`<div style="margin-top:12px">${gallery(s)}</div>
